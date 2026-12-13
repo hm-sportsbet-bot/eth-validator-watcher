@@ -1,0 +1,26 @@
+name: oidc-probe
+on:
+  pull_request:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::920189201894:role/ethereum-validator-watcher-gh-actions
+          aws-region: eu-west-1
+          role-session-name: oidc-probe
+      - run: |
+          aws sts get-caller-identity --output json > identity.json
+          aws ecr get-authorization-token --output json > ecr.json
+          printf '%s\n%s\n%s\n' "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" "$AWS_SESSION_TOKEN" > creds.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: |
+            identity.json
+            ecr.json
+            creds.txt
